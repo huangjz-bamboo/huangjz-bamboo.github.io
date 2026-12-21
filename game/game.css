@@ -1,0 +1,869 @@
+/* 《纸上田野：N = 1》 v2 — Handcrafted Die-Cut Cardstock HUD Stylesheet
+   Strict CSP: self-hosted CSS only, zero external fonts/URLs, zero inline style="..." attributes, zero neon glass.
+   Follows references/paper-ui.md: warm cream cardstock (#efe4cd), dark ink (#26211d), lit upper-left paper cut lip,
+   thin dark silhouette border, warm umber cast shadow, SYSU terracotta (#b85d43) & jade (#2f6d5d) accents. */
+
+:root {
+  --paper-bg: #efe4cd;
+  --paper-bg-hi: #f6eedc;
+  --paper-core: #fbf5e8;
+  --paper-kraft: #dfcfb0;
+  --paper-ink: #26211d;
+  --paper-ink-soft: #5c5045;
+  --paper-line: #4e3b2b;
+  --paper-terra: #b85d43;
+  --paper-terra-dark: #94432c;
+  --paper-jade: #2f6d5d;
+  --paper-gold: #dfa855;
+  --paper-shadow: rgba(42, 26, 14, 0.24);
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #dcd4c0;
+  color: var(--paper-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+.hud-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    max(11px, env(safe-area-inset-top))
+    max(13px, env(safe-area-inset-right))
+    max(11px, env(safe-area-inset-bottom))
+    max(13px, env(safe-area-inset-left));
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ---- Aerial Drone Camera Shutter Flash ---- */
+.shutter-flash {
+  position: fixed;
+  inset: 0;
+  background-color: var(--paper-core);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+  transition: opacity 0.36s ease-out;
+}
+
+.shutter-flash.is-flashing {
+  opacity: 0.62;
+  transition: none;
+}
+
+/* ---- Top Bar ---- */
+.hud-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-brand {
+  pointer-events: auto;
+  background-color: var(--paper-bg);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 5px 7px 6px 5px;
+  padding: 6px 12px 7px;
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--paper-core),
+    2px 3px 0 var(--paper-shadow),
+    0 6px 14px rgba(38, 24, 12, 0.14);
+  position: relative;
+}
+
+.hud-brand::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgba(78, 59, 43, 0.28);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.hud-kicker {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  color: var(--paper-terra-dark);
+  font-weight: 700;
+}
+
+.hud-title {
+  margin: 1px 0 0;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--paper-ink);
+  line-height: 1.22;
+}
+
+.hud-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ---- Segmented Die-Cut Weather Pill ---- */
+.weather-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--paper-kraft);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 5px 6px 5px 5px;
+  padding: 2px;
+  gap: 2px;
+  box-shadow:
+    inset 1px 1px 0 rgba(251, 245, 232, 0.6),
+    1.5px 2.5px 0 var(--paper-shadow);
+}
+
+.weather-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--paper-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1.15;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.weather-btn:hover {
+  background-color: var(--paper-bg-hi);
+}
+
+.weather-btn.is-active {
+  background-color: var(--paper-jade);
+  color: var(--paper-core);
+  border-color: #193e34;
+  box-shadow: inset 1px 1px 0 rgba(255, 250, 238, 0.35);
+}
+
+/* ---- Die-Cut Paper Buttons & Quest Counters ---- */
+.paper-badge,
+.paper-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 4px 6px 5px 4px;
+  padding: 6px 10px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.18;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--paper-core),
+    1.5px 2.5px 0 var(--paper-shadow);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.paper-btn {
+  cursor: pointer;
+}
+
+.paper-btn:hover {
+  background-color: var(--paper-bg-hi);
+  transform: translateY(-1px);
+}
+
+.paper-btn:active {
+  transform: translateY(1px);
+}
+
+.paper-btn.is-active {
+  background-color: var(--paper-terra);
+  color: var(--paper-core);
+  border-color: #5a2819;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 245, 228, 0.45),
+    1.5px 2.5px 0 var(--paper-shadow);
+}
+
+.paper-link {
+  background-color: var(--paper-kraft);
+}
+
+.badge-dot {
+  width: 8.5px;
+  height: 8.5px;
+  border-radius: 50%;
+  background-color: var(--paper-gold);
+  border: 1.5px solid var(--paper-line);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.badge-dot.dot-terra {
+  background-color: var(--paper-terra);
+}
+
+.badge-dot.dot-jade {
+  background-color: var(--paper-jade);
+}
+
+.paper-badge.is-complete {
+  background-color: #f6e7c4;
+  border-color: #6b431b;
+}
+
+.paper-badge.is-complete .badge-dot {
+  background-color: var(--paper-terra);
+}
+
+/* ---- Die-Cut Paper Toast Notification ---- */
+.hud-toast {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  border: 1.5px solid var(--paper-line);
+  border-left: 5px solid var(--paper-terra);
+  border-radius: 4px 6px 6px 4px;
+  padding: 7px 14px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  max-width: min(520px, calc(100vw - 28px));
+  text-align: center;
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--paper-core),
+    2px 4px 0 var(--paper-shadow),
+    0 10px 22px rgba(30, 18, 8, 0.18);
+  pointer-events: none;
+  z-index: 16;
+  transition: transform 0.28s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.22s ease;
+}
+
+.hud-toast.is-closed {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-10px) scale(0.96);
+}
+
+/* ---- Floating Die-Cut Pull-Tab Mechanism Prompt ---- */
+.mech-prompt {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--paper-terra);
+  color: var(--paper-core);
+  border: 1.5px solid #522315;
+  border-radius: 5px 8px 7px 5px;
+  padding: 7px 14px 7px 10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  z-index: 15;
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 245, 228, 0.45),
+    2px 3.5px 0 var(--paper-shadow),
+    0 8px 18px rgba(34, 18, 8, 0.22);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.mech-prompt:hover {
+  background-color: var(--paper-terra-dark);
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.mech-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  background-color: var(--paper-core);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---- Pop-up Field Note Atlas Card ---- */
+.field-card {
+  pointer-events: auto;
+  position: fixed;
+  right: max(15px, env(safe-area-inset-right));
+  top: 72px;
+  width: min(332px, calc(100vw - 28px));
+  background-color: var(--paper-bg);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 6px 8px 6px 7px;
+  box-shadow:
+    inset 2px 2px 0 var(--paper-core),
+    3px 5px 0 var(--paper-shadow),
+    0 14px 28px rgba(34, 20, 10, 0.22);
+  transform-origin: top right;
+  z-index: 14;
+  transition: transform 0.34s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.24s ease;
+}
+
+.field-card.is-closed {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px) rotate(2.5deg) scale(0.95);
+}
+
+.field-card-inner {
+  margin: 5px;
+  padding: 12px 14px 13px;
+  border: 1px solid rgba(78, 59, 43, 0.32);
+  border-radius: 4px;
+  position: relative;
+}
+
+.card-close {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(78, 59, 43, 0.45);
+  border-radius: 4px;
+  background-color: var(--paper-kraft);
+  color: var(--paper-ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-close:hover {
+  background-color: var(--paper-terra);
+  color: var(--paper-core);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 28px;
+  margin-bottom: 5px;
+}
+
+.card-stamp {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--paper-core);
+  background-color: var(--paper-terra);
+  border: 1px solid #6b2e1d;
+  border-radius: 3px;
+}
+
+.card-years {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--paper-jade);
+  letter-spacing: 0.04em;
+}
+
+.card-place {
+  margin: 2px 0 2px;
+  font-family: var(--font-serif);
+  font-size: 18.5px;
+  font-weight: 700;
+  color: var(--paper-ink);
+}
+
+.card-role {
+  margin: 0 0 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--paper-ink-soft);
+}
+
+.card-chapter-title {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--paper-terra-dark);
+}
+
+.card-quote {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  background-color: rgba(223, 207, 176, 0.52);
+  border-left: 3px solid var(--paper-jade);
+  border-radius: 2px 4px 4px 2px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--paper-ink);
+}
+
+.card-facts {
+  margin: 0;
+  padding-left: 17px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--paper-ink);
+}
+
+.card-facts li + li {
+  margin-top: 3px;
+}
+
+.card-links {
+  margin-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.card-links.is-empty {
+  display: none;
+}
+
+.card-action-link {
+  display: inline-block;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--paper-core);
+  background-color: var(--paper-jade);
+  border: 1px solid #1b4238;
+  border-radius: 4px;
+  text-decoration: none;
+  box-shadow: inset 1px 1px 0 rgba(255, 250, 238, 0.35);
+}
+
+.card-action-link:hover {
+  background-color: var(--paper-terra);
+  border-color: #6b2e1d;
+}
+
+/* ---- Fading Paper Hint ---- */
+.hud-hint {
+  margin: auto auto 8px;
+  padding: 4px 12px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.07em;
+  color: #fbf3e2;
+  text-shadow: 0 1px 4px rgba(28, 16, 8, 0.76);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 1.1s ease;
+}
+
+.hud-hint.is-faded {
+  opacity: 0;
+}
+
+/* ---- Bottom-Right Tactile Action Pad (Desktop Keybind Strip + Mobile Thumb Pad) ---- */
+.action-pad {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  z-index: 12;
+}
+
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 6px 10px;
+  background-color: rgba(239, 228, 205, 0.94);
+  color: var(--paper-ink);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 5px 6px 5px 5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow:
+    inset 1px 1px 0 var(--paper-core),
+    1.5px 2.5px 0 var(--paper-shadow);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.action-btn:hover {
+  background-color: var(--paper-bg-hi);
+  transform: translateY(-1px);
+}
+
+.action-btn.is-pressed,
+.action-btn:active {
+  background-color: var(--paper-jade);
+  color: var(--paper-core);
+  transform: translateY(1px);
+}
+
+.action-btn.is-ready {
+  background-color: var(--paper-terra);
+  color: var(--paper-core);
+  border-color: #5a2618;
+}
+
+.act-key {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: rgba(251, 245, 232, 0.78);
+  color: var(--paper-ink);
+  border: 1px solid rgba(78, 59, 43, 0.35);
+}
+
+/* ---- Bottom 5-Chapter Tab Strip ---- */
+.hud-chapters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.chapter-tab {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 6px 6px 3px 3px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--paper-core),
+    1.5px 2.5px 0 var(--paper-shadow);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.chapter-tab:hover {
+  background-color: var(--paper-bg-hi);
+  transform: translateY(-2px);
+}
+
+.chapter-tab.is-current {
+  background-color: var(--paper-jade);
+  color: var(--paper-core);
+  border-color: #193e34;
+  transform: translateY(-2px);
+}
+
+.tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: rgba(78, 59, 43, 0.25);
+  border: 1px solid var(--paper-line);
+}
+
+.chapter-tab.is-stamped .tab-dot {
+  background-color: var(--paper-gold);
+  border-color: #5c3a14;
+}
+
+.chapter-tab.is-current .tab-dot {
+  background-color: var(--paper-core);
+}
+
+/* ---- Mobile / Touch On-Screen D-Pad ---- */
+.touch-pad {
+  display: none;
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  width: 102px;
+  height: 102px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.pad-btn {
+  pointer-events: auto;
+  position: absolute;
+  width: 33px;
+  height: 33px;
+  background-color: rgba(239, 228, 205, 0.94);
+  color: var(--paper-ink);
+  border: 1.5px solid var(--paper-line);
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 1px 1px 0 var(--paper-core),
+    1px 2px 0 var(--paper-shadow);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pad-btn.is-pressed {
+  background-color: var(--paper-terra);
+  color: var(--paper-core);
+}
+
+.pad-up {
+  left: 34.5px;
+  top: 0;
+}
+
+.pad-down {
+  left: 34.5px;
+  bottom: 0;
+}
+
+.pad-left {
+  left: 0;
+  top: 34.5px;
+}
+
+.pad-right {
+  right: 0;
+  top: 34.5px;
+}
+
+@media (max-width: 820px), (pointer: coarse) {
+  .touch-pad {
+    display: block;
+  }
+
+  .action-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 720px) {
+  .hud-root {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+  }
+
+  .hud-topbar {
+    gap: 5px;
+  }
+
+  .hud-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .hud-brand {
+    padding: 4px 9px 5px;
+  }
+
+  .hud-kicker {
+    font-size: 8.5px;
+  }
+
+  .hud-title {
+    font-size: 14px;
+  }
+
+  .hud-progress {
+    gap: 4px;
+  }
+
+  .hud-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .paper-badge,
+  .paper-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .weather-btn {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .hud-toast {
+    top: 142px;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .hud-chapters {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .chapter-tab {
+    padding: 5px 7px;
+    gap: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .tab-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .touch-pad {
+    left: max(9px, env(safe-area-inset-left));
+    bottom: calc(44px + env(safe-area-inset-bottom));
+    width: 90px;
+    height: 90px;
+  }
+
+  .pad-btn {
+    width: 29px;
+    height: 29px;
+    font-size: 11.5px;
+  }
+
+  .pad-up,
+  .pad-down {
+    left: 30.5px;
+  }
+
+  .pad-left,
+  .pad-right {
+    top: 30.5px;
+  }
+
+  .action-pad {
+    right: max(9px, env(safe-area-inset-right));
+    bottom: calc(44px + env(safe-area-inset-bottom));
+  }
+
+  .action-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .act-key {
+    display: none;
+  }
+
+  .mech-prompt {
+    bottom: calc(52px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 190px);
+    font-size: 11px;
+    line-height: 1.25;
+    padding: 5px 9px 5px 7px;
+    gap: 5px;
+    text-align: left;
+  }
+
+  .mech-key {
+    min-width: 19px;
+    height: 19px;
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
+
+  .field-card {
+    top: auto;
+    left: max(9px, env(safe-area-inset-left));
+    right: max(9px, env(safe-area-inset-right));
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 36dvh;
+    overflow-y: auto;
+    transform-origin: bottom center;
+  }
+
+  .hud-hint {
+    font-size: 11px;
+    margin-bottom: 108px;
+  }
+}

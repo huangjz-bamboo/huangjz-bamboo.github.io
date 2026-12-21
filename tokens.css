@@ -1,0 +1,11 @@
+/* Shared design tokens: homepage and /story/ film use the same palette and type. */
+@font-face{font-family:'JZ Serif';src:url('/assets/fonts/display.woff2') format('woff2');font-weight:400 700;font-display:swap}
+:root{
+  --ink:#0a1113;--ink-2:#0f1a1d;--ink-3:#152428;--line-d:#24383d;--text-d:#e8efed;--muted-d:#a3b8b4;
+  --mint:#9ff0c8;--mint-deep:#3fbf8f;--gold:#e2b87a;--rose:#e39a86;--sky:#8cc8e6;
+  --paper:#f3efe6;--paper-2:#e9e3d6;--paper-3:#ded6c5;--text-p:#1d2a2b;--muted-p:#58645f;--line-p:#d2cab9;--teal:#1e6b57;
+  --serif:'JZ Serif','Noto Serif SC','Source Han Serif SC','Songti SC',STSong,serif;
+  --sans:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}

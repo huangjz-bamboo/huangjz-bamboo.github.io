@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>来路 · 60 秒影片</title>
+<meta name="description" content="一段约 60 秒的个人来路动画短片。">
+<meta name="theme-color" content="#0a1113">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/glass.css">
+<link rel="stylesheet" href="/story/story.css">
+<script src="/story/story.js" defer></script>
+<script src="/glass.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#transcript">跳到文字版</a>
+<main id="viewport">
+  <div id="stage" aria-hidden="true">
+    <div class="layer bg"></div>
+    <div class="layer grid" id="grid"></div>
+    <div class="layer" id="scenes"></div>
+    <svg class="layer" id="thread" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+    <div class="layer" id="chrome"></div>
+    <div class="layer vignette"></div>
+    <div class="layer grain" id="grain"></div>
+  </div>
+  <p class="loading" id="loading" role="status">载入中…</p>
+</main>
+
+<section class="transcript sr-only" id="transcript" aria-label="影片文字版" tabindex="-1"></section>
+
+<div class="controls" id="controls">
+  <button class="ctl ctl-play" id="btn-play" type="button" aria-label="播放"><span class="ico" aria-hidden="true"></span></button>
+  <span class="time" id="time" aria-live="off">0:00 / 1:00</span>
+  <input class="scrub" id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+  <button class="ctl ctl-text" id="btn-replay" type="button">重播</button>
+  <a class="ctl ctl-text back" href="/">返回个人志</a>
+</div>
+</body>
+</html>

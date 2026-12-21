@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>纸上田野：N = 1 · 黄京竺个人志立体纸艺探索</title>
+  <meta name="description" content="《纸上田野：N = 1》v2——黄京竺个人志可玩 3D 手工立体折纸传记世界：四态动态气候、五座折纸拉条机关、12 枚田野样本收集、3D 纸折无人机航拍与五段来路巡礼。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./game.css">
+</head>
+<body>
+  <div id="hud-root" class="hud-root is-hidden" aria-live="polite">
+    <div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
+
+    <header class="hud-topbar">
+      <div class="hud-left">
+        <div class="hud-brand">
+          <span class="hud-kicker">FIELD NOTES IN PAPER · V2</span>
+          <h1 class="hud-title">纸上田野 · N = 1</h1>
+        </div>
+
+        <div class="hud-progress" aria-label="田野探索进度">
+          <div id="chip-stamps" class="paper-badge" title="走近五处人生聚落解锁田野印章">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span id="text-stamps">札记 0/5</span>
+          </div>
+          <div id="chip-mechs" class="paper-badge" title="靠近各站折纸拉条按 E 或点击触发机关">
+            <span class="badge-dot dot-terra" aria-hidden="true"></span>
+            <span id="text-mechs">机关 0/5</span>
+          </div>
+          <div id="chip-samples" class="paper-badge" title="漫步、跳跃或驾驶无人机收集 12 枚田野样本星">
+            <span class="badge-dot dot-jade" aria-hidden="true"></span>
+            <span id="text-samples">样本 0/12</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div id="weather-bar" class="weather-pill" role="group" aria-label="动态气候与昼夜切换">
+          <button type="button" class="weather-btn is-active" data-weather="auto">自动</button>
+          <button type="button" class="weather-btn" data-weather="clear">晴云</button>
+          <button type="button" class="weather-btn" data-weather="rain">烟雨</button>
+          <button type="button" class="weather-btn" data-weather="snow">瑞雪</button>
+          <button type="button" class="weather-btn" data-weather="night">星夜</button>
+        </div>
+
+        <button id="btn-drone" type="button" class="paper-btn" title="切换操控 3D 纸折四旋翼无人机 (Q)">无人机 Q</button>
+        <button id="btn-sound" type="button" class="paper-btn">开启纸音</button>
+        <button id="btn-fold" type="button" class="paper-btn">折叠</button>
+        <button id="btn-tour" type="button" class="paper-btn">巡礼</button>
+        <a id="btn-back" class="paper-btn paper-link" href="/">← 返回个人志</a>
+      </div>
+    </header>
+
+    <div id="hud-toast" class="hud-toast is-closed" role="status"></div>
+
+    <button id="btn-mech-prompt" type="button" class="mech-prompt is-hidden">
+      <span class="mech-key">E</span>
+      <span id="mech-prompt-text">拉动机关</span>
+    </button>
+
+    <aside id="field-card" class="field-card is-closed" aria-label="田野札记图鉴卡">
+      <div class="field-card-inner">
+        <button id="btn-close-card" type="button" class="card-close" aria-label="关闭札记">×</button>
+        <div class="card-head">
+          <span id="card-stamp" class="card-stamp">印章 01 · N = 1</span>
+          <span id="card-years" class="card-years">2015 — 2019</span>
+        </div>
+        <h2 id="card-place" class="card-place">武汉 · 湖北大学</h2>
+        <p id="card-role" class="card-role">市场营销 · 本科</p>
+        <p id="card-title" class="card-chapter-title">在课堂与市场之间</p>
+        <blockquote id="card-quote" class="card-quote">“第一次追问：人为什么会这样选择？”</blockquote>
+        <ul id="card-facts" class="card-facts"></ul>
+        <div id="card-links" class="card-links is-empty"></div>
+      </div>
+    </aside>
+
+    <p id="hud-hint" class="hud-hint">WASD 漫步 · Shift 疾行 · Space 跳跃 · E 拉动机关 · Q 无人机航拍 · 滚轮与拖拽环视</p>
+
+    <div id="touch-pad" class="touch-pad" aria-label="触屏移动方向键">
+      <button type="button" class="pad-btn pad-up" data-dir="up" aria-label="向上移动">▲</button>
+      <button type="button" class="pad-btn pad-left" data-dir="left" aria-label="向左移动">◀</button>
+      <button type="button" class="pad-btn pad-right" data-dir="right" aria-label="向右移动">▶</button>
+      <button type="button" class="pad-btn pad-down" data-dir="down" aria-label="向下移动">▼</button>
+    </div>
+
+    <div id="action-pad" class="action-pad" aria-label="动作与航拍操控键">
+      <div id="foot-actions" class="action-group">
+        <button id="btn-jump" type="button" class="action-btn">
+          <span class="act-label">跳跃</span>
+          <kbd class="act-key">Space</kbd>
+        </button>
+        <button id="btn-sprint" type="button" class="action-btn">
+          <span class="act-label">疾行</span>
+          <kbd class="act-key">Shift</kbd>
+        </button>
+        <button id="btn-interact" type="button" class="action-btn">
+          <span class="act-label">机关</span>
+          <kbd class="act-key">E</kbd>
+        </button>
+      </div>
+
+      <div id="drone-actions" class="action-group is-hidden">
+        <button id="btn-ascend" type="button" class="action-btn">
+          <span class="act-label">上升</span>
+          <kbd class="act-key">Space</kbd>
+        </button>
+        <button id="btn-descend" type="button" class="action-btn">
+          <span class="act-label">下降</span>
+          <kbd class="act-key">C</kbd>
+        </button>
+        <button id="btn-shutter" type="button" class="action-btn is-ready">
+          <span class="act-label">航拍</span>
+          <kbd class="act-key">E</kbd>
+        </button>
+      </div>
+    </div>
+
+    <nav class="hud-chapters" aria-label="五幕来路章节导航">
+      <button type="button" class="chapter-tab" data-chapter="0">
+        <span class="tab-dot" aria-hidden="true"></span>
+        <span class="tab-label">01 武汉</span>
+      </button>
+      <button type="button" class="chapter-tab" data-chapter="1">
+        <span class="tab-dot" aria-hidden="true"></span>
+        <span class="tab-label">02 深圳</span>
+      </button>
+      <button type="button" class="chapter-tab" data-chapter="2">
+        <span class="tab-dot" aria-hidden="true"></span>
+        <span class="tab-label">03 军营</span>
+      </button>
+      <button type="button" class="chapter-tab" data-chapter="3">
+        <span class="tab-dot" aria-hidden="true"></span>
+        <span class="tab-label">04 中大</span>
+      </button>
+      <button type="button" class="chapter-tab" data-chapter="4">
+        <span class="tab-dot" aria-hidden="true"></span>
+        <span class="tab-label">05 实践</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>

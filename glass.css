@@ -1,0 +1,362 @@
+/* Liquid Glass UI layer — optical refraction, Fresnel rim, traveling lens & spring surfaces.
+ * Follows "glass on the controls, plain panels": reading panels stay high-contrast while
+ * floating bars, segmented tabs, action buttons, dialogs and toasts become tactile glass.
+ */
+
+/* Floating Liquid Glass navigation capsule */
+.site-header.lg-bar{
+  top:12px;
+  width:min(1200px,calc(100% - 32px));
+  height:62px;
+  margin:12px auto -74px;
+  padding:0 14px 0 18px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(22,36,40,.62),rgba(10,18,21,.52));
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.26),
+    inset 0 -1px 0 rgba(159,240,200,.12),
+    0 16px 40px -16px rgba(0,0,0,.62),
+    0 2px 10px rgba(0,0,0,.28);
+  backdrop-filter:url(#lg-bar-refract) blur(18px) saturate(165%);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  transition:transform .35s var(--ease),background .35s,box-shadow .35s;
+}
+.site-header.lg-bar.compact{
+  height:56px;
+  margin-bottom:-68px;
+  background:linear-gradient(180deg,rgba(18,31,35,.74),rgba(9,16,19,.66));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.3),
+    inset 0 -1px 0 rgba(159,240,200,.16),
+    0 22px 48px -16px rgba(0,0,0,.72),
+    0 4px 14px rgba(0,0,0,.36);
+}
+.hero{padding-top:116px}
+
+/* Shared glass host wrapper: :where() has 0 specificity so sticky/fixed/absolute hosts keep their position */
+:where([data-lg],.lg-rim){
+  position:relative;
+  isolation:isolate;
+}
+[data-lg],[data-lg]:hover{
+  -webkit-tap-highlight-color:transparent;
+  transform:translate3d(var(--lg-tx,0px),var(--lg-ty,0px),0) scale(var(--lg-sx,1),var(--lg-sy,1));
+  will-change:transform;
+}
+[data-lg]>.lg-canvas{
+  position:absolute;
+  inset:var(--lg-pad,-14px);
+  width:calc(100% - var(--lg-pad,-14px) * 2);
+  height:calc(100% - var(--lg-pad,-14px) * 2);
+  pointer-events:none;
+  z-index:-1;
+}
+
+/* Pointer-reactive Fresnel specular rim + subtle inner caustic on CSS/hybrid glass surfaces */
+.lg-rim::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:1px;
+  pointer-events:none;
+  background:
+    conic-gradient(
+      from var(--lg-ang,135deg) at var(--lg-px,50%) var(--lg-py,50%),
+      rgba(255,255,255,calc(.52 * var(--lg-lit,.55))),
+      rgba(159,240,200,calc(.24 * var(--lg-lit,.55))) 22%,
+      rgba(255,255,255,.05) 42%,
+      rgba(226,184,122,calc(.28 * var(--lg-lit,.55))) 52%,
+      rgba(255,255,255,.05) 68%,
+      rgba(255,255,255,calc(.52 * var(--lg-lit,.55)))
+    );
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:.92;
+  transition:opacity .25s;
+}
+
+/* Segmented controls with traveling Liquid Glass lens (nav + project filters) */
+.lg-tabs{
+  position:relative;
+  isolation:isolate;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.28);
+  user-select:none;
+}
+.tone-paper .lg-tabs{
+  background:rgba(29,42,43,.06);
+  border-color:rgba(29,42,43,.12);
+  box-shadow:inset 0 1px 2px rgba(29,42,43,.1);
+}
+.lg-tabs a,.lg-tabs button{
+  position:relative;
+  z-index:2;
+  border:0!important;
+  background:transparent!important;
+  transition:color .18s;
+}
+/* Hide resting active fill once the live lens mounts */
+.lg-tabs.lg-ready a.cur,.lg-tabs.lg-ready button.on{
+  background:transparent!important;
+}
+.lg-tabs.lg-traveling a.cur{color:var(--text-d)}
+.tone-paper .lg-tabs.lg-traveling button.on{color:var(--fg)}
+
+.lg-lens{
+  position:absolute;
+  left:0;
+  top:0;
+  z-index:1;
+  pointer-events:none;
+  border-radius:999px;
+  transform-origin:center;
+  will-change:transform,width,height;
+  background:var(--mint);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.75),
+    inset 0 -1px 2px rgba(10,17,19,.18),
+    0 6px 18px -6px rgba(159,240,200,.55);
+  transition:background .22s,box-shadow .22s,backdrop-filter .22s,opacity .22s;
+}
+.tone-paper .lg-lens{
+  background:var(--text-p);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.28),
+    0 8px 20px -8px rgba(29,42,43,.45);
+}
+/* While moving or pressed, the pill swells into a clear refractive lens! */
+.lg-tabs.lg-moving .lg-lens{
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(159,240,200,.18));
+  backdrop-filter:url(#lg-pill-refract) blur(5px) saturate(180%);
+  -webkit-backdrop-filter:blur(6px) saturate(180%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.82),
+    inset 0 -1.5px 2px rgba(159,240,200,.42),
+    inset 2px 0 4px rgba(255,140,120,.16),
+    inset -2px 0 4px rgba(120,210,255,.18),
+    0 12px 28px -8px rgba(0,0,0,.45);
+}
+.tone-paper .lg-tabs.lg-moving .lg-lens{
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(30,107,87,.14));
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.95),
+    inset 0 -1.5px 2px rgba(30,107,87,.28),
+    inset 2px 0 4px rgba(255,120,90,.14),
+    inset -2px 0 4px rgba(80,170,255,.16),
+    0 14px 28px -10px rgba(29,42,43,.32);
+}
+
+/* Merge verb: GlassActionButton with separating gooey droplet */
+.lg-action{
+  position:relative;
+  isolation:isolate;
+  display:inline-flex;
+  align-items:center;
+  gap:0;
+  padding:0;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:var(--ink);
+  overflow:visible;
+}
+.lg-action:hover{transform:none}
+.lg-action-body{
+  display:inline-flex;
+  align-items:center;
+  height:48px;
+  padding:0 24px;
+  border-radius:999px;
+  font-weight:600;
+  letter-spacing:.01em;
+  background:var(--mint);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 28px -12px rgba(159,240,200,.6);
+}
+.lg-action-drop{
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  margin-left:8px;
+  border-radius:50%;
+  background:var(--mint);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+  transition:transform .3s var(--ease);
+}
+/* Once WebGL2 shader draws the unified metaball body + droplet, hide CSS fallback fills */
+.lg-action.lg-gl-ready .lg-action-body,
+.lg-action.lg-gl-ready .lg-action-drop{
+  background:transparent;
+  box-shadow:none;
+}
+.lg-action .play-icon{margin-left:2px}
+
+/* Clear & tinted glass buttons (8px+ apart rule preserved) */
+.button.ghost.lg-btn,.nav-film.lg-btn,.copy.lg-btn,.qr-actions button.lg-btn{
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -1px 1px rgba(159,240,200,.12),
+    0 8px 22px -10px rgba(0,0,0,.45);
+  backdrop-filter:url(#lg-pill-refract) blur(10px) saturate(155%);
+  -webkit-backdrop-filter:blur(12px) saturate(155%);
+}
+.button.ghost.lg-btn:hover,.nav-film.lg-btn:hover{
+  background:linear-gradient(180deg,rgba(159,240,200,.22),rgba(159,240,200,.08));
+  border-color:rgba(159,240,200,.52);
+  color:var(--text-d);
+  transform:none;
+}
+
+/* Hero Orbit Nodes as interactive floating glass pills over the particle field */
+.orbit-node{
+  background:linear-gradient(180deg,rgba(24,42,46,.56),rgba(12,22,25,.42));
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -1px 1px rgba(159,240,200,.18),
+    0 12px 28px -10px rgba(0,0,0,.58);
+  backdrop-filter:url(#lg-pill-refract) blur(10px) saturate(165%);
+  -webkit-backdrop-filter:blur(12px) saturate(165%);
+}
+.orbit-node.on{
+  background:linear-gradient(180deg,rgba(176,248,214,.92),rgba(132,226,184,.84));
+  border-color:rgba(255,255,255,.7);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.85),
+    0 14px 32px -10px rgba(159,240,200,.55);
+}
+.orbit-caption{
+  padding:10px 18px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  min-height:0;
+}
+
+/* Film play button: clear circular refractive glass lens over the video poster */
+.film-play::before{
+  background:linear-gradient(165deg,rgba(255,255,255,.32),rgba(159,240,200,.16) 55%,rgba(255,255,255,.22));
+  border:1px solid rgba(255,255,255,.55);
+  backdrop-filter:url(#lg-lens-refract) blur(6px) saturate(175%);
+  -webkit-backdrop-filter:blur(8px) saturate(175%);
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.78),
+    inset 0 -2px 4px rgba(159,240,200,.4),
+    0 0 0 10px rgba(255,255,255,.08),
+    0 24px 50px -10px rgba(0,0,0,.62);
+}
+.film-play .play-icon{color:#fff;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+
+/* Ambient backdrop glow inside Research so frosted GlassCards have rich light to bend */
+#research{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(640px 380px at 16% 35%,rgba(63,191,143,.14),transparent 65%),
+    radial-gradient(560px 360px at 84% 68%,rgba(140,200,230,.12),transparent 65%),
+    radial-gradient(480px 300px at 52% 15%,rgba(226,184,122,.08),transparent 65%),
+    var(--ink);
+}
+.research-item{
+  background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 24px 48px -28px rgba(0,0,0,.65);
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+
+/* Project live badges & action pills */
+.status.live{
+  background:linear-gradient(180deg,rgba(36,126,102,.92),rgba(24,94,76,.88));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px -4px rgba(30,107,87,.5);
+}
+.pj-link{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 15px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.45));
+  border:1px solid rgba(30,107,87,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 16px -8px rgba(29,42,43,.28);
+  font-size:14px;
+}
+.pj-link:hover{
+  background:linear-gradient(180deg,#fff,rgba(232,246,239,.85));
+  border-color:rgba(30,107,87,.45);
+}
+.pj-links{gap:10px}
+
+/* Rise verb: GlassDialog spring overshoot + frosted glass pane */
+#qr-dialog{
+  background:linear-gradient(160deg,rgba(20,35,39,.78),rgba(10,18,22,.72));
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:22px;
+  backdrop-filter:url(#lg-bar-refract) blur(24px) saturate(165%);
+  -webkit-backdrop-filter:blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.32),
+    0 32px 90px -16px rgba(0,0,0,.78);
+}
+#qr-dialog[open]{animation:lg-dialog-rise .46s cubic-bezier(.22,1.28,.36,1) both}
+@keyframes lg-dialog-rise{
+  from{opacity:0;transform:translateY(18px) scale(.93)}
+  65%{opacity:1;transform:translateY(-2px) scale(1.018)}
+  to{opacity:1;transform:none}
+}
+
+/* Arrive verb: Liquid Glass Toast */
+.toast{
+  background:linear-gradient(180deg,rgba(174,246,212,.88),rgba(130,224,182,.82));
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.85),
+    0 18px 40px -10px rgba(0,0,0,.55);
+  backdrop-filter:url(#lg-pill-refract) blur(14px) saturate(170%);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  font-weight:600;
+  transform:translate(-50%,26px) scale(.88);
+  transition:transform .48s cubic-bezier(.2,1.35,.32,1),opacity .28s;
+}
+.toast.show{transform:translate(-50%,0) scale(1)}
+
+/* Hidden SVG filter container */
+.lg-svg-defs{position:fixed;width:0;height:0;pointer-events:none;overflow:hidden}
+
+@media(max-width:720px){
+  .site-header.lg-bar{
+    top:8px;
+    width:calc(100% - 20px);
+    height:auto;
+    margin:8px auto -98px;
+    padding:8px 12px 6px;
+    border-radius:22px;
+  }
+  .site-header.lg-bar.compact{height:auto}
+  .hero{padding-top:118px}
+  .hero-actions .lg-action{flex:0 0 auto}
+  .filters.lg-tabs{max-width:100%;flex-wrap:wrap;border-radius:18px}
+  .site-header nav.lg-tabs{flex-wrap:nowrap;max-width:100%}
+  .lg-action-body{height:44px;padding:0 18px;font-size:14px}
+  .lg-action-drop{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-lg]{transform:none!important}
+  #qr-dialog[open]{animation:none}
+}
